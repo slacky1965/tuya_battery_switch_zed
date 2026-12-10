@@ -11,7 +11,9 @@ static uint32_t time_point = 0;
  *  @brief Definition for wakeup source and level for PM
  */
 
-static drv_pm_pinCfg_t pin_PmCfg[DEVICE_BUTTON_MAX];
+/* buttons + optional service button */
+static drv_pm_pinCfg_t pin_PmCfg[DEVICE_BUTTON_MAX + 1];
+static uint8_t pin_PmCfg_num = 0;
 //= {
 //    {
 //        BUTTON1_GPIO,
@@ -40,16 +42,21 @@ static drv_pm_pinCfg_t pin_PmCfg[DEVICE_BUTTON_MAX];
 //};
 
 void app_wakeupPinConfig() {
+    pin_PmCfg_num = 0;
     for (uint8_t i = 0; i < device->button_num; i++) {
-        pin_PmCfg[i].wakeupPin = device->button_gpio[i].gpio;
-        pin_PmCfg[i].wakeupLevel = PM_WAKEUP_LEVEL_LOW;
+        pin_PmCfg[pin_PmCfg_num].wakeupPin = device->button_gpio[i].gpio;
+        pin_PmCfg[pin_PmCfg_num++].wakeupLevel = PM_WAKEUP_LEVEL_LOW;
     }
-    drv_pm_wakeupPinConfig(pin_PmCfg, device->button_num /*sizeof(pin_PmCfg)/sizeof(drv_pm_pinCfg_t)*/);
+    if (device->service_gpio.gpio) {
+        pin_PmCfg[pin_PmCfg_num].wakeupPin = device->service_gpio.gpio;
+        pin_PmCfg[pin_PmCfg_num++].wakeupLevel = PM_WAKEUP_LEVEL_LOW;
+    }
+    drv_pm_wakeupPinConfig(pin_PmCfg, pin_PmCfg_num);
 }
 
 
 void app_wakeupPinLevelChange() {
-    drv_pm_wakeupPinLevelChange(pin_PmCfg, device->button_num);
+    drv_pm_wakeupPinLevelChange(pin_PmCfg, pin_PmCfg_num);
 }
 
 void app_lowPowerEnter() {

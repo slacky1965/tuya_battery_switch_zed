@@ -7,20 +7,51 @@
 #define DEBUG_LED_EN1 0 //DEBUG_LED_EN
 
 static light_t light[DEVICE_BUTTON_MAX + 1];
+static bool status_led_status = false;
+static bool all_leds_pattern = false;   /* true while a pattern on all LEDs is driven */
 
 bool get_led_status(uint8_t pin_idx) {
     return light[pin_idx].led_status;
 }
 
+bool get_status_led_status() {
+    return status_led_status;
+}
+
+/* Optional status LED (device->status_led_gpio): replaces the button LED for patterns
+ * on all LEDs (pairing, factory reset, identify, findbind) and while the battery is low. */
+static bool use_status_led() {
+    return device->status_led_gpio.gpio && (all_leds_pattern || battery_low());
+}
+
 void led_on(uint8_t pin_idx) {
     APP_DEBUG(DEBUG_LED_EN, "LED %d is ON\r\n", pin_idx+1);
-    if (device->device_en) drv_gpio_write(device->led_gpio[pin_idx].gpio, LED_ON(device->led_on));
+    /* only one of the button LED and the status LED is lit at a time */
+    if (use_status_led()) {
+        if (device->device_en) {
+            drv_gpio_write(device->led_gpio[pin_idx].gpio, LED_OFF(device->led_off));
+            drv_gpio_write(device->status_led_gpio.gpio, LED_ON(device->led_on));
+        }
+        status_led_status = true;
+    } else {
+        if (device->device_en) {
+            if (device->status_led_gpio.gpio) {
+                drv_gpio_write(device->status_led_gpio.gpio, LED_OFF(device->led_off));
+                status_led_status = false;
+            }
+            drv_gpio_write(device->led_gpio[pin_idx].gpio, LED_ON(device->led_on));
+        }
+    }
     light[pin_idx].led_status = true;
 }
 
 void led_off(uint8_t pin_idx) {
     APP_DEBUG(DEBUG_LED_EN, "LED %d is OFF\r\n", pin_idx+1);
     if (device->device_en) drv_gpio_write(device->led_gpio[pin_idx].gpio, LED_OFF(device->led_off));
+    if (device->status_led_gpio.gpio) {
+        if (device->device_en) drv_gpio_write(device->status_led_gpio.gpio, LED_OFF(device->led_off));
+        status_led_status = false;
+    }
     light[pin_idx].led_status = false;
 }
 
@@ -35,9 +66,11 @@ void light_off(uint8_t pin_idx) {
 }
 
 void light_all_on() {
+    all_leds_pattern = true;
     for (uint8_t i = 0; i < device->button_num; i++) {
         light_on(i);
     }
+    all_leds_pattern = false;
 }
 
 void light_init(void) {
@@ -92,9 +125,11 @@ static int32_t lightAllTimerCb(void *args) {
     APP_DEBUG(DEBUG_LED_EN2, "lightAllTimerCb. onTime: %d, offTime: %d, times: %d\r\n", lt->ledOnTime, lt->ledOffTime, lt->times);
 
     if (lt->timer_stop) {
+        all_leds_pattern = true;
         for (uint8_t i = 0; i < device->button_num; i++) {
             light_off(i);
         }
+        all_leds_pattern = false;
         lt->timer_stop = false;
         lt->times = 0;
         lt->timerLedEvt = NULL;
@@ -112,14 +147,18 @@ static int32_t lightAllTimerCb(void *args) {
 
     lt->sta = !lt->sta;
     if(lt->sta) {
+        all_leds_pattern = true;
         for (uint8_t i = 0; i < device->button_num; i++) {
             light_on(i);
         }
+        all_leds_pattern = false;
         interval = lt->ledOnTime;
     }else {
+        all_leds_pattern = true;
         for (uint8_t i = 0; i < device->button_num; i++) {
             light_off(i);
         }
+        all_leds_pattern = false;
         interval = lt->ledOffTime;
     }
 
@@ -219,15 +258,19 @@ void light_blink_all_start(uint8_t times, uint16_t ledOnTime, uint16_t ledOffTim
     }
     lt->times = times;
     if(lt->oriSta) {
+        all_leds_pattern = true;
         for (uint8_t i = 0; i < device->button_num; i++) {
             light_off(i);
         }
+        all_leds_pattern = false;
         lt->sta = 0;
         interval = ledOffTime;
     }else {
+        all_leds_pattern = true;
         for (uint8_t i = 0; i < device->button_num; i++) {
             light_on(i);
         }
+        all_leds_pattern = false;
         lt->sta = 1;
         interval = ledOnTime;
     }

@@ -523,6 +523,66 @@ static inline void app_gpio_init(int anaRes_init_en) {
             }
 
             break;
+        case DEVICE_MODEL_8:
+            /* TS0215A _TZ3000_nxdziqzc Tuya SOS button - model_8
+             * Not dumped from stock firmware: derived from the pinout
+             * (button PB5, service button PC2, LED1 PC3, LED2 PD2) and the
+             * common ZTU values used by the other models (PB1 debug TX, PA7 SWS pull-up).
+             * PC5 (driven high on the other models) is left as an input: its use on this board is unknown. */
+
+            reg_gpio_pa_setting1 = 0xFF8080;
+            reg_gpio_pa_setting2 = 0x7FFF00;
+
+            //PB group
+            //ie - PB5 button
+            analog_write(areg_gpio_pb_ie, 0x20);
+            //oen - PB1 output
+            reg_gpio_pb_oen = 0xFD;
+            //dataO
+            reg_gpio_pb_out = 0x02;
+            //ds
+            analog_write(areg_gpio_pb_ds, 0xFF);
+            //func
+            reg_gpio_pb_gpio = 0xFF;
+
+            //PC group
+            //ie - PC2 service button
+            analog_write(areg_gpio_pc_ie, 0x04);
+            //oen - PC3 LED1 output
+            reg_gpio_pc_oen = 0xF7;
+            //dataO
+            if (first_start) reg_gpio_pc_out = 0x00;
+            /* led_status is also set while the status LED (PD2) stands in for LED1 */
+            else reg_gpio_pc_out = ((get_led_status(0) && !get_status_led_status())?BIT(3):0x00);
+            //ds
+            analog_write(areg_gpio_pc_ds, 0xFF);
+            reg_gpio_pc_gpio = 0xFF;
+
+            //PD group - PD2 LED2 (status LED) output: ie, oen, dataO
+            if (first_start) reg_gpio_pd_setting1 = 0x00FB0000;
+            else reg_gpio_pd_setting1 = 0x00FB0000 | (get_status_led_status()?(BIT(2) << 24):0);
+            reg_gpio_pd_setting2 = 0xFFFF00;
+
+            if(anaRes_init_en) {
+                // WakeUp src PA0-PA3
+                analog_write(0x0e, 0x00);
+                // WakeUp src PA4-PA7 (PA7 SWS pull-up 1M)
+                analog_write(0x0f, 0x40);
+                // WakeUp src PB0-PB3 (PB1 pull-up 1M)
+                analog_write(0x10, 0x04);
+                // WakeUp src PB4-PB7 (PB5 button pull-up 1M)
+                analog_write(0x11, 0x04);
+                // WakeUp src PC0-PC3 (PC2 service button pull-up 1M)
+                analog_write(0x12, 0x10);
+                // WakeUp src PC4-PC7
+                analog_write(0x13, 0x00);
+                // WakeUp src PD0-PD3
+                analog_write(0x14, 0x00);
+                // WakeUp src PD4-PD7
+                analog_write(0x15, 0x00);
+            }
+
+            break;
         default:
             reg_gpio_pa_setting1 =
                 (PA0_INPUT_ENABLE<<8)   | (PA1_INPUT_ENABLE<<9) | (PA2_INPUT_ENABLE<<10)    | (PA3_INPUT_ENABLE<<11) |

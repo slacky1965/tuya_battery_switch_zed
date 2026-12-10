@@ -16,6 +16,7 @@ typedef enum {
     DEVICE_MODEL_5,
     DEVICE_MODEL_6,
     DEVICE_MODEL_7,
+    DEVICE_MODEL_8,
     DEVICE_MODEL_MAX
 } device_model_t;
 
@@ -41,6 +42,14 @@ typedef struct __attribute__((packed)) {
     device_gpio_t       led_gpio[DEVICE_BUTTON_MAX];
     uint8_t             button_debounce;
     device_gpio_t       debug_gpio;
+    /* Optional service button (gpio == 0 - not present).
+     * Short click - reboot, hold SERVICE_BUTTON_HOLD_TIME - factory reset and start network steering.
+     * It is not a Zigbee endpoint and sends no commands. */
+    device_gpio_t       service_gpio;
+    /* Optional second (status) LED, e.g. red (gpio == 0 - not present). Same polarity as led_gpio.
+     * Used instead of led_gpio for patterns on all LEDs (pairing, factory reset, identify, findbind)
+     * and for button feedback while the battery is low. */
+    device_gpio_t       status_led_gpio;
 } device_object_t;
 
 
