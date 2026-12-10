@@ -4,7 +4,8 @@ OUT_DIR += \
 /$(SRC_PATH)/zigbee/zcl \
 /$(SRC_PATH)/zigbee/zdo \
 /$(SRC_PATH)/zigbee/bdb \
-/$(SRC_PATH)/common
+/$(SRC_PATH)/common \
+/$(SRC_PATH)/drv_sdk
  
 OBJS += \
 $(OUT_PATH)/$(SRC_PATH)/drv_sdk/drv_hw.o \
