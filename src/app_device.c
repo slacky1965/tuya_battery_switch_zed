@@ -26,12 +26,16 @@ static void device_model_init() {
             device_gpio_init(&device->button_gpio[i]);
             device_gpio_init(&device->led_gpio[i]);
         }
+        if (device->service_gpio.gpio) device_gpio_init(&device->service_gpio);
+        if (device->status_led_gpio.gpio) device_gpio_init(&device->status_led_gpio);
 #if UART_PRINTF_MODE && DEBUG_GPIO_EN
     } else {
         for (uint8_t i = 0; i < device->button_num; i++) {
             device_gpio_init(&device->button_gpio[i]);
             device_gpio_init(&device->led_gpio[i]);
         }
+        if (device->service_gpio.gpio) device_gpio_init(&device->service_gpio);
+        if (device->status_led_gpio.gpio) device_gpio_init(&device->status_led_gpio);
 #endif
     }
 #if UART_PRINTF_MODE
@@ -62,6 +66,9 @@ static void device_model_init() {
                 break;
             case DEVICE_MODEL_7:
                 zb_modelId[6] = '3';
+                break;
+            case DEVICE_MODEL_8:
+                zb_modelId[6] = '1';
                 break;
             default:
                 zb_modelId[6] = '1';
@@ -433,6 +440,39 @@ void device_init() {
         device_object[devi].led_gpio[2].func = AS_GPIO;
         device_object[devi].led_on = 1;
         device_object[devi].led_off = 0;
+        device_object[devi].debug_gpio.gpio = GPIO_PB1;
+        device_object[devi].debug_gpio.input = OFF;
+        device_object[devi].debug_gpio.output = ON;
+        device_object[devi].debug_gpio.func = AS_GPIO;
+        device_object[devi++].debug_gpio.pull = PM_PIN_PULLUP_1M;
+
+        /* TS0215A _TZ3000_nxdziqzc Tuya SOS button (RSH-SOS05-ZIGBEE-V1.0, ZTU) - model_8
+         * K2 (big SOS button) PB5 -> K2 -> 1k -> GND
+         * BUT1 (pair button)  PC2 -> GND, used as service button
+         * LED1 PC3 (blue, active high), LED2 PD2 (red, active high, status LED) */
+        device_object[devi].device_en = OFF;
+        device_object[devi].button_num = 1;
+        device_object[devi].button_gpio[0].gpio = GPIO_PB5;
+        device_object[devi].button_gpio[0].input = ON;
+        device_object[devi].button_gpio[0].output = OFF;
+        device_object[devi].button_gpio[0].func = AS_GPIO;
+        device_object[devi].button_gpio[0].pull = PM_PIN_PULLUP_1M;
+        device_object[devi].button_debounce = DEBOUNCE_BUTTON;
+        device_object[devi].led_gpio[0].gpio = GPIO_PC3;
+        device_object[devi].led_gpio[0].input = OFF;
+        device_object[devi].led_gpio[0].output = ON;
+        device_object[devi].led_gpio[0].func = AS_GPIO;
+        device_object[devi].led_on = 1;
+        device_object[devi].led_off = 0;
+        device_object[devi].service_gpio.gpio = GPIO_PC2;
+        device_object[devi].service_gpio.input = ON;
+        device_object[devi].service_gpio.output = OFF;
+        device_object[devi].service_gpio.func = AS_GPIO;
+        device_object[devi].service_gpio.pull = PM_PIN_PULLUP_1M;
+        device_object[devi].status_led_gpio.gpio = GPIO_PD2;
+        device_object[devi].status_led_gpio.input = OFF;
+        device_object[devi].status_led_gpio.output = ON;
+        device_object[devi].status_led_gpio.func = AS_GPIO;
         device_object[devi].debug_gpio.gpio = GPIO_PB1;
         device_object[devi].debug_gpio.input = OFF;
         device_object[devi].debug_gpio.output = ON;

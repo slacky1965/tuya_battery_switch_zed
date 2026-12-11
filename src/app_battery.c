@@ -4,6 +4,13 @@
 #include "app_main.h"
 
 
+static bool battery_low_flag = false;
+
+/* true when the last measurement was below LOW_VBAT_MV */
+bool battery_low() {
+    return battery_low_flag;
+}
+
 // 2200..3100 mv - 0..100%
 static uint8_t get_battery_level(uint16_t battery_mv) {
     /* Zigbee 0% - 0x0, 50% - 0x64, 100% - 0xc8 */
@@ -20,6 +27,7 @@ int32_t batteryCb(void *arg) {
 
     uint16_t voltage_raw = drv_get_adc_data();
     uint8_t level = get_battery_level(voltage_raw);
+    battery_low_flag = voltage_raw < LOW_VBAT_MV;
 
     DEBUG(DEBUG_BATTERY_EN, "Voltage_raw: %d\r\n", voltage_raw);
     DEBUG(DEBUG_BATTERY_EN, "Voltage:     %d\r\n", voltage_raw/100);

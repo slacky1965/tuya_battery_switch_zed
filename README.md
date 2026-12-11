@@ -26,6 +26,7 @@
 | TS0041-M005-SlD | TS0041 | [TS0041](https://www.zigbee2mqtt.io/devices/TS0041.html) | _TZ3000_itb0omhv | [OTA file](https://github.com/slacky1965/tuya_battery_switch_zed/raw/refs/heads/main/bin/1141-d3a3-1111114b-tuya_battery_switch_zed_M005.zigbee) | [:bookmark_tabs:](doc/TS0041-M005.md) |
 | TS0042-M006-SlD | TS0042 | [TS0042](https://www.zigbee2mqtt.io/devices/TS0042.html) | _TZ3000_tzvbimpq | [OTA file](https://github.com/slacky1965/tuya_battery_switch_zed/raw/refs/heads/main/bin/1141-d3a3-1111114b-tuya_battery_switch_zed_M006.zigbee) | [:bookmark_tabs:](doc/TS0042-M006.md) |
 | TS0043-M007-SlD | TS0043 | [TS0043](https://www.zigbee2mqtt.io/devices/TS0043.html) | _TZ3000_sj7jbgks | [OTA file](https://github.com/slacky1965/tuya_battery_switch_zed/raw/refs/heads/main/bin/1141-d3a3-1111114b-tuya_battery_switch_zed_M007.zigbee) | [:bookmark_tabs:](doc/TS0043-M007.md) |
+| TS0041-M008-SlD | TS0215A | [TS0215A_sos](https://www.zigbee2mqtt.io/devices/TS0215A_sos.html) | _TZ3000_nxdziqzc | [OTA file](https://github.com/slacky1965/tuya_battery_switch_zed/raw/refs/heads/main/bin/1141-d3a3-1111114b-tuya_battery_switch_zed_M008.zigbee) | [:bookmark_tabs:](doc/TS0215A-M008.md) |
 
 #### Проверялся только в zigbee2mqtt. Требует всестороннего тестирования.
 
